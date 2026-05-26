@@ -1,0 +1,136 @@
+# TO-DO LIST APPLICATION USING PYTHON
+
+import os
+
+TASK_FILE = "tasks.txt"
+
+
+# Load tasks from file
+def load_tasks():
+    tasks = []
+    if os.path.exists(TASK_FILE):
+        with open(TASK_FILE, "r") as file:
+            for line in file:
+                task, status = line.strip().split("|")
+                tasks.append({"task": task, "done": status == "True"})
+    return tasks
+
+
+# Save tasks to file
+def save_tasks(tasks):
+    with open(TASK_FILE, "w") as file:
+        for task in tasks:
+            file.write(f"{task['task']}|{task['done']}\n")
+
+
+# Display tasks
+def show_tasks(tasks):
+    if not tasks:
+        print("\nNo tasks available!")
+        return
+
+    print("\n------ TO-DO LIST ------")
+    for i, task in enumerate(tasks, start=1):
+        status = "✔ Completed" if task["done"] else "❌ Pending"
+        print(f"{i}. {task['task']} - {status}")
+
+
+# Add new task
+def add_task(tasks):
+    task_name = input("Enter task: ")
+    tasks.append({"task": task_name, "done": False})
+    save_tasks(tasks)
+    print("Task added successfully!")
+
+
+# Update task
+def update_task(tasks):
+    show_tasks(tasks)
+
+    try:
+        task_num = int(input("Enter task number to update: "))
+        if 1 <= task_num <= len(tasks):
+            new_task = input("Enter new task name: ")
+            tasks[task_num - 1]["task"] = new_task
+            save_tasks(tasks)
+            print("Task updated successfully!")
+        else:
+            print("Invalid task number!")
+    except ValueError:
+        print("Please enter a valid number!")
+
+
+# Delete task
+def delete_task(tasks):
+    show_tasks(tasks)
+
+    try:
+        task_num = int(input("Enter task number to delete: "))
+        if 1 <= task_num <= len(tasks):
+            removed = tasks.pop(task_num - 1)
+            save_tasks(tasks)
+            print(f"Deleted task: {removed['task']}")
+        else:
+            print("Invalid task number!")
+    except ValueError:
+        print("Please enter a valid number!")
+
+
+# Mark task as completed
+def mark_completed(tasks):
+    show_tasks(tasks)
+
+    try:
+        task_num = int(input("Enter task number to mark as completed: "))
+        if 1 <= task_num <= len(tasks):
+            tasks[task_num - 1]["done"] = True
+            save_tasks(tasks)
+            print("Task marked as completed!")
+        else:
+            print("Invalid task number!")
+    except ValueError:
+        print("Please enter a valid number!")
+
+
+# Main Program
+def main():
+    tasks = load_tasks()
+
+    while True:
+        print("\n===== TO-DO LIST MENU =====")
+        print("1. View Tasks")
+        print("2. Add Task")
+        print("3. Update Task")
+        print("4. Delete Task")
+        print("5. Mark Task as Completed")
+        print("6. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            show_tasks(tasks)
+
+        elif choice == "2":
+            add_task(tasks)
+
+        elif choice == "3":
+            update_task(tasks)
+
+        elif choice == "4":
+            delete_task(tasks)
+
+        elif choice == "5":
+            mark_completed(tasks)
+
+        elif choice == "6":
+            print("Exiting To-Do List App...")
+            break
+
+        else:
+            print("Invalid choice! Please try again.")
+
+
+# Run the program
+if __name__ == "__main__":
+    main()
+    
